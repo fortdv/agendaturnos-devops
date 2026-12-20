@@ -11,8 +11,10 @@ jobs:
       - name: Construir imagen
         run: docker compose build web
       # Los trabajos usan máquinas distintas y deben probar la misma imagen.
-      - run: docker save agendaturnos:local -o imagen.tar
-      - uses: actions/upload-artifact@v4
+      - name: Guardar imagen validable
+        run: docker save agendaturnos:local -o imagen.tar
+      - name: Compartir imagen entre trabajos
+        uses: actions/upload-artifact@v4
         with:
           name: imagen
           path: imagen.tar
@@ -23,7 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Descargar imagen de build
+        uses: actions/download-artifact@v4
         with:
           name: imagen
       - name: Comprobar contenido y disponibilidad
@@ -31,7 +34,8 @@ jobs:
           docker load -i imagen.tar
           docker compose up -d --no-build --wait
           sh pruebas.sh
-      - if: always()
+      - name: Retirar contenedores
+        if: always()
         run: docker compose down
 
   deploy:
@@ -43,7 +47,8 @@ jobs:
       PUERTO: '8080'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Descargar imagen de build
+        uses: actions/download-artifact@v4
         with:
           name: imagen
       - name: Desplegar en el entorno temporal
@@ -51,8 +56,10 @@ jobs:
           docker load -i imagen.tar
           docker compose up -d --no-build --wait
           docker compose ps
+          test "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q web)")" = healthy
       - name: Verificar el servicio desplegado
         run: sh pruebas.sh
       # Retirar el contenedor incluso si falla la verificación.
-      - if: always()
+      - name: Retirar contenedores
+        if: always()
         run: docker compose down
