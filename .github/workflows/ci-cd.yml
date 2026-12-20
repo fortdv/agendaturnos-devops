@@ -1,0 +1,58 @@
+name: AgendaTurnos
+# Cada cambio se valida antes de permitir el despliegue.
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker compose build web
+      # Los trabajos usan máquinas distintas y deben probar la misma imagen.
+      - run: docker save agendaturnos:local -o imagen.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imagen
+          path: imagen.tar
+          retention-days: 1
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagen
+      - name: Comprobar contenido y disponibilidad
+        run: |
+          docker load -i imagen.tar
+          docker compose up -d --no-build --wait
+          sh pruebas.sh
+      - if: always()
+        run: docker compose down
+
+  deploy:
+    # Solo se despliega una revisión de main con pruebas aprobadas.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      PUERTO: '8080'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagen
+      - name: Desplegar en el entorno temporal
+        run: |
+          docker load -i imagen.tar
+          docker compose up -d --no-build --wait
+          docker compose ps
+      - name: Verificar el servicio desplegado
+        run: sh pruebas.sh
+      # Retirar el contenedor incluso si falla la verificación.
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,10 @@
+*.docx
+*.doc
+*.pdf
+*.zip
+*.xlsx
+*.pptx
+~$*
+.env*
+*.pem
+*.key

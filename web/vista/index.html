@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgendaTurnos | Horas médicas</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="controlador/agenda.js"></script>
+</head>
+<body>
+<header class="ancho">
+  <a class="marca" href="./"><img src="logo.jpeg" alt="">AgendaTurnos</a>
+  <nav><a href="#horarios">Especialidades y horarios</a><a href="verificacion.html" id="estado">Estado del servicio</a></nav>
+  <a class="boton" href="#solicitud">Solicitar hora</a>
+</header>
+<main>
+  <section class="portada">
+    <div class="ancho">
+      <strong>ATENCIÓN AMBULATORIA</strong>
+      <h1>Tu próxima consulta <br>médica</h1>
+      <p>Elige una especialidad y revisa las horas disponibles<br> para tu próxima visita.</p>
+      <a class="boton" href="#horarios">Ver horarios</a>
+    </div>
+  </section>
+  <div class="ancho agenda">
+    <section id="horarios">
+      <h2>Especialidades y horarios</h2>
+      <p>Horarios simulados para esta semana.</p>
+    </section>
+    <form id="solicitud">
+      <h2>Solicitud de hora</h2>
+      <label>Especialidad<select id="especialidad"><option value="">Selecciona una especialidad</option></select></label>
+      <label>Día y hora<select id="hora" disabled><option>Selecciona un horario</option></select></label>
+      <button class="boton" disabled>Enviar solicitud</button>
+      <small>Formulario de demostración. No se registran reservas.</small>
+    </form>
+  </div>
+</main>
+</body>
+</html>
+

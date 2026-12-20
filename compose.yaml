@@ -1,0 +1,12 @@
+name: agendaturnos
+services:
+  web:
+    image: agendaturnos:local
+    build: .
+    ports:
+      - "127.0.0.1:${PUERTO:-8083}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/verificacion.html"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
